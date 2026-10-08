@@ -1,9 +1,15 @@
+/**
+ * [INPUT]: 依赖 Hono API、邮件处理器、静态资源与 R2/KV/S3 对象读取服务。
+ * [OUTPUT]: 导出 Worker 的 fetch、email、scheduled 入口。
+ * [POS]: mail-worker 的运行入口，按路径分派网页、API 与附件请求。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
 import app from './hono/webs';
 import { email } from './email/email';
 import userService from './service/user-service';
 import verifyRecordService from './service/verify-record-service';
 import emailService from './service/email-service';
-import kvObjService from './service/kv-obj-service';
+import r2Service from './service/r2-service';
 import oauthService from "./service/oauth-service";
 import analysisService from './service/analysis-service';
 export default {
@@ -18,7 +24,7 @@ export default {
 		}
 
 		 if (['/static/','/attachments/'].some(p => url.pathname.startsWith(p))) {
-			 return await kvObjService.toObjResp( { env }, url.pathname.substring(1));
+			 return await r2Service.toObjResp( { env }, url.pathname.substring(1));
 		 }
 
 		return env.assets.fetch(req);
