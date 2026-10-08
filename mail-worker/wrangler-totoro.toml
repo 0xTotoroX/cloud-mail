@@ -1,0 +1,47 @@
+# [INPUT]: 依赖 Totoro 独立 D1、KV、R2 资源与本地构建的前端静态文件。
+# [OUTPUT]: 部署 mail.0xtotoro.com 的独立 Cloud Mail 服务。
+# [POS]: mail-worker 的 Totoro 部署入口，不修改旧实例的配置。
+# [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+name = "cloud-mail-totoro"
+account_id = "<CLOUDFLARE_ACCOUNT_ID>"
+main = "src/index.js"
+compatibility_date = "2025-06-04"
+workers_dev = true
+
+routes = [{ pattern = "mail.0xtotoro.com", custom_domain = true }]
+
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "db"
+database_name = "cloud-mail-totoro"
+database_id = "<CLOUDFLARE_D1_DATABASE_ID>"
+
+[[kv_namespaces]]
+binding = "kv"
+id = "<CLOUDFLARE_KV_NAMESPACE_ID>"
+
+[[r2_buckets]]
+binding = "r2"
+bucket_name = "cloud-mail-totoro"
+
+[assets]
+binding = "assets"
+directory = "./dist"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+[triggers]
+crons = ["*/30 * * * *", "0 16 * * *"]
+
+[vars]
+domain = ["0xtotoro.com"]
+admin = "admin@example.com"
+project_link = false
+linuxdo_switch = false
+analysis_cache = true
+ai_model = ""
+
+[build]
+command = "VITE_PWA_NAME='Totoro Mail' pnpm --prefix ../mail-vue run build && find dist -name .DS_Store -delete"

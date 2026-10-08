@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: 依赖实例设置、原生 R2 绑定、S3 服务与 KV 对象服务。
+ * [OUTPUT]: 提供存储类型选择、对象读写删除与 HTTP 对象响应。
+ * [POS]: service 的统一对象存储入口；附件与静态对象读取沿用实例存储配置。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
 import s3Service from './s3-service';
 import settingService from './setting-service';
 import kvObjService from './kv-obj-service';
@@ -54,6 +60,20 @@ const r2Service = {
 		if (storageType === 'S3') {
 			return await s3Service.getObj(c, key);
 		}
+	},
+
+	async toObjResp(c, key) {
+		const obj = await this.getObj(c, key);
+		if (!obj) {
+			return new Response('Not found', { status: 404 });
+		}
+		if (obj instanceof Response) {
+			return obj;
+		}
+		const headers = new Headers();
+		obj.writeHttpMetadata(headers);
+		headers.set('etag', obj.httpEtag);
+		return new Response(obj.body, { headers });
 	},
 
 	async delete(c, key) {
