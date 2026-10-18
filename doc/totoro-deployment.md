@@ -16,6 +16,14 @@
 
 Worker 和独立存储已部署，D1 已初始化。新管理员已注册，Resend 的仅发送密钥已配置到新实例的私有设置。正式根域 MX 已切到 Cloudflare，Google 公共 DNS 的 MX 缓存已刷新。正式地址已收到 Gmail 的邮件；从网页发往 Gmail、网页回复和正式域名的外部随机别名收信均已实测。附件经独立 R2 保存并下载，字节一致。
 
+### 2026-10-18：MyOncode 联系地址与 Workspace 现状
+
+- 新增 `myoncode@0xtotoro.com` 作为 MyOncode 联系地址，account_id=5，归属原管理员 user_id=1。通过现有外部 catch-all 来信自动创建；共用原登录账号，不新增密码或用户许可。
+- Gmail 来信 `MYONCODE-MAIL-20261018-IN-01` 入库 email_id=14；通过 Cloud Mail 网页回复 `MYONCODE-MAIL-20261018-OUT-01` 入库 email_id=15，并进入本人 Gmail 收件箱。Gmail 认证结果显示 SPF、DKIM、DMARC 均通过。ORCID 验证邮件随后入库 email_id=16。
+- 现用收发仍为 Cloudflare Email Routing、此 Worker 与 Resend；没有修改 Worker 代码或部署配置。
+- 收件箱可见 2026-10-08 的 Google Workspace 商务新手版取消通知，及 2026-10-15 的重新激活邀请。下文“Google Workspace 仍启用时”的转送配置是迁移期历史，不能据此推断当前仍有 Workspace 邮箱订阅。
+- 本次排查一度添加 `myoncode.com` 为 Workspace 待验证别名；已撤回并确认域名列表恢复，没有保存 DNSPod 验证/MX 记录，也没有恢复 Workspace 订阅。旧 Workspace 数据是否仍可恢复未核验。
+
 Google Workspace 仍启用时，Gmail 的部分投递仍进入旧邮箱。已增加过渡规则 Totoro Mail migration bridge（ID a56d9）：只匹配 admin@example.com 的入站与内部接收邮件，保留 Google 原件，并额外通过 Totoro Cloudflare Mail 主机（route1.mx.cloudflare.net:25，TLS、CA、主机名验证全部启用）投递到新邮箱；TLS 连接验证通过。规则没有修改其他收件地址。Gmail 到随机别名的追加测试返回 Google 550 5.1.1 后，新增 Totoro Mail unrecognized recipients（ID 397c8）：仅匹配信包收件人正则 ^[^@]+@0xtotoro[.]com$，只处理非活跃的无法识别账号（Google UI 同时勾选已归档且有受托人的账号），排除活跃用户及群组，将入站及内部接收直接改送同一 Cloudflare 主机。复测 Gmail 全新别名成功，无需新增 Google 用户许可。
 
 当前只开放 0xtotoro.com 收信。临时 test 子域已停用，测试邮件保留供复核。公开注册已关闭，网页已切换中文。已配置上游维护定时任务：每 30 分钟刷新分析缓存，每日北京时间零点重置每日额度并整理过渡记录；定时任务已部署，尚未等待自然触发。
@@ -54,7 +62,7 @@ Google Workspace 仍启用时，Gmail 的部分投递仍进入旧邮箱。已增
 
 DNS、catch-all 修改前后的快照在 本机 Cloudflare 备份目录/cloud-mail-totoro-20261008/。
 
-旧 Cloud Mail 数据库、账号与设置没有复制到新实例，也没有修改。Google Workspace 订阅与邮件数据保留。
+旧 Cloud Mail 数据库、账号与设置没有复制到新实例，也没有修改。迁移实施时保留了 Google Workspace 订阅与邮件数据；2026-10-18 查到后续取消通知，当前恢复与数据保留状态见上方现状记录，不能继续视为启用状态。
 
 若要回到 Google 收信，应先停用本轮 Google 的两条过渡规则，恢复快照中的 Google MX 和原 SPF，并保留新实例中的过渡期邮件。不要在未导出数据前删除任何数据库、缓存、存储桶或 Google 账号。
 
